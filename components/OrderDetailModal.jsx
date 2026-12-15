@@ -1867,7 +1867,11 @@ export default function OrderDetailModal({
                 const prevStatus = modalData.currentStatus || modalData.status || '';
                 const autoPickupMail = completionInfo?.trigger === 'status_pickup_done' && !!customerEmail && prevStatus !== updateForm.status;
 
-                if (completionInfo && customerEmail && completionInfo.trigger !== 'status_pickup_done') {
+                // [2026-12] 配達完了・発送完了に変えたときの「お知らせメールを送りますか？」の確認は出さない（メールも送らない）。
+                //   お客様に送りたいときは、注文詳細の「メール作成」や「その他 → 完成写真メールを送る」から手動で送る。
+                //   店頭お渡し完了の自動メール（上の autoPickupMail）はこれまでどおり
+                const ASK_COMPLETION_MAIL = false;
+                if (ASK_COMPLETION_MAIL && completionInfo && customerEmail && completionInfo.trigger !== 'status_pickup_done') {
                   // ★ 発送完了の場合は佐川追跡番号を入力できる
                   let trackingNo = '';
                   if (completionInfo.trigger === 'status_shipping_done') {
